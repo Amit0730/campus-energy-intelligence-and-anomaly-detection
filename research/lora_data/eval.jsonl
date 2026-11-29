@@ -1,0 +1,1 @@
+{"instruction": "What policy applies if physical control is requested by an AI agent?", "input": "Agent requests chiller setpoint override.", "output": "Physical equipment control is disabled by default (physical_control_enabled=False). Any physical actuation requires authorized BMS/Modbus integration, explicit human approval, and independent safety interlocks."}

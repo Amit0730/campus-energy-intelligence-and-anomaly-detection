@@ -1,0 +1,16 @@
+{
+  "name": "CAMPUS NEXUS — Autonomous Energy Intelligence",
+  "short_name": "CAMPUS NEXUS",
+  "description": "Local-First Campus Energy Management & NEXUS AI Autonomous Optimization System",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

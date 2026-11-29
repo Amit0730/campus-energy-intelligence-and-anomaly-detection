@@ -1,0 +1,4 @@
+[submodule "GitHub_WebApp"]
+	path = GitHub_WebApp
+	url = https://github.com/Amit0730/campus-energy-intelligence-and-anomaly-detection.git
+	branch = legacy-webapp

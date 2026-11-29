@@ -1,0 +1,62 @@
+# Optional Open-Source Container Stack for CAMPUS NEXUS (Windows Docker Desktop / Linux)
+# Note: The core CAMPUS NEXUS app also runs zero-container locally via SQLite WAL + Embedded MQTT + CPU PyTorch.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: campus_nexus_postgres
+    environment:
+      POSTGRES_DB: ${NEXUS_PG_DB:-campus_nexus}
+      POSTGRES_USER: ${NEXUS_PG_USER:-nexus}
+      POSTGRES_PASSWORD: ${NEXUS_PG_PASSWORD:-NexusPgLocalDev2026}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - nexus_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NEXUS_PG_USER:-nexus} -d ${NEXUS_PG_DB:-campus_nexus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: campus_nexus_mosquitto
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - nexus_mqtt_data:/mosquitto/data
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    container_name: campus_nexus_grafana
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${NEXUS_GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${NEXUS_GRAFANA_PASSWORD:-NexusGrafanaLocal2026}
+    volumes:
+      - nexus_grafana_data:/var/lib/grafana
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: campus_nexus_ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - nexus_ollama_models:/root/.ollama
+    # Uncomment for NVIDIA GPU passthrough inside Docker Engine:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  nexus_pg_data:
+  nexus_mqtt_data:
+  nexus_grafana_data:
+  nexus_ollama_models:

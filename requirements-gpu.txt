@@ -1,0 +1,8 @@
+# Optional RTX 4070 / CUDA Acceleration Packages for CAMPUS NEXUS
+# Install PyTorch CUDA wheel from the official PyTorch index before or alongside this file:
+#   uv pip install --index-url https://download.pytorch.org/whl/cu124 torch torchvision torchaudio
+# Or run: powershell -ExecutionPolicy Bypass -File scripts\setup_gpu.ps1
+
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch>=2.4.0
+-r requirements.txt

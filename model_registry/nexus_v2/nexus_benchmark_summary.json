@@ -1,0 +1,364 @@
+{
+  "version": "2.0.0-nexus",
+  "forecast_winner": "LightGBM L1 (Day-Ahead)",
+  "forecast_leaderboard": [
+    {
+      "Model": "LightGBM L1 (Day-Ahead)",
+      "Val MAE": 10.173,
+      "Val RMSE": 20.252,
+      "Test MAE": 8.137,
+      "Test RMSE": 18.786,
+      "Test MAPE (%)": 11.88,
+      "Test R2": 0.8309
+    },
+    {
+      "Model": "XGBoost L1 (Day-Ahead)",
+      "Val MAE": 10.261,
+      "Val RMSE": 20.365,
+      "Test MAE": 8.159,
+      "Test RMSE": 18.809,
+      "Test MAPE (%)": 11.95,
+      "Test R2": 0.8305
+    },
+    {
+      "Model": "PyTorch GRU",
+      "Val MAE": 10.923,
+      "Val RMSE": 21.364,
+      "Test MAE": 8.599,
+      "Test RMSE": 19.217,
+      "Test MAPE (%)": 12.66,
+      "Test R2": 0.8231
+    },
+    {
+      "Model": "Random Forest",
+      "Val MAE": 10.93,
+      "Val RMSE": 20.688,
+      "Test MAE": 9.071,
+      "Test RMSE": 19.251,
+      "Test MAPE (%)": 14.13,
+      "Test R2": 0.8225
+    },
+    {
+      "Model": "PyTorch LSTM",
+      "Val MAE": 10.968,
+      "Val RMSE": 21.544,
+      "Test MAE": 8.577,
+      "Test RMSE": 19.201,
+      "Test MAPE (%)": 12.59,
+      "Test R2": 0.8234
+    },
+    {
+      "Model": "Stacking Ensemble",
+      "Val MAE": 11.832,
+      "Val RMSE": 21.231,
+      "Test MAE": 9.567,
+      "Test RMSE": 19.329,
+      "Test MAPE (%)": 14.75,
+      "Test R2": 0.821
+    },
+    {
+      "Model": "Ridge Regression",
+      "Val MAE": 12.48,
+      "Val RMSE": 23.073,
+      "Test MAE": 10.228,
+      "Test RMSE": 20.346,
+      "Test MAPE (%)": 16.21,
+      "Test R2": 0.8017
+    },
+    {
+      "Model": "Yesterday Baseline",
+      "Val MAE": 15.786,
+      "Val RMSE": 30.494,
+      "Test MAE": 12.79,
+      "Test RMSE": 27.692,
+      "Test MAPE (%)": 19.36,
+      "Test R2": 0.6327
+    }
+  ],
+  "cqr_summary": {
+    "target_coverage": 0.8,
+    "empirical_coverage": 0.8033,
+    "mean_half_width_kwh": 11.37
+  },
+  "per_building_forecast": [
+    {
+      "building_id": "Academic_Block_1",
+      "all_hours_MAE": 11.134,
+      "all_hours_RMSE": 24.437,
+      "all_hours_R2": 0.7701,
+      "clean_hours_MAE": 8.331,
+      "clean_hours_RMSE": 13.803,
+      "clean_hours_R2": 0.9059,
+      "cqr_coverage": 0.8275,
+      "cqr_mean_half_width": 16.26
+    },
+    {
+      "building_id": "Admin_Auditorium",
+      "all_hours_MAE": 6.002,
+      "all_hours_RMSE": 12.517,
+      "all_hours_R2": 0.7583,
+      "clean_hours_MAE": 4.752,
+      "clean_hours_RMSE": 8.553,
+      "clean_hours_R2": 0.8682,
+      "cqr_coverage": 0.7585,
+      "cqr_mean_half_width": 7.73
+    },
+    {
+      "building_id": "Central_Library",
+      "all_hours_MAE": 7.525,
+      "all_hours_RMSE": 15.371,
+      "all_hours_R2": 0.7619,
+      "clean_hours_MAE": 5.672,
+      "clean_hours_RMSE": 8.074,
+      "clean_hours_R2": 0.92,
+      "cqr_coverage": 0.7959,
+      "cqr_mean_half_width": 10.52
+    },
+    {
+      "building_id": "Dining_Hall_Mess",
+      "all_hours_MAE": 4.201,
+      "all_hours_RMSE": 8.634,
+      "all_hours_R2": 0.7673,
+      "clean_hours_MAE": 3.289,
+      "clean_hours_RMSE": 4.523,
+      "clean_hours_R2": 0.9229,
+      "cqr_coverage": 0.7967,
+      "cqr_mean_half_width": 5.94
+    },
+    {
+      "building_id": "Hostel_Boys_Block",
+      "all_hours_MAE": 11.885,
+      "all_hours_RMSE": 21.205,
+      "all_hours_R2": 0.7814,
+      "clean_hours_MAE": 9.605,
+      "clean_hours_RMSE": 13.252,
+      "clean_hours_R2": 0.9005,
+      "cqr_coverage": 0.8526,
+      "cqr_mean_half_width": 19.36
+    },
+    {
+      "building_id": "Hostel_Girls_Block",
+      "all_hours_MAE": 9.619,
+      "all_hours_RMSE": 16.33,
+      "all_hours_R2": 0.7958,
+      "clean_hours_MAE": 7.945,
+      "clean_hours_RMSE": 10.936,
+      "clean_hours_R2": 0.8971,
+      "cqr_coverage": 0.8472,
+      "cqr_mean_half_width": 15.89
+    },
+    {
+      "building_id": "Research_Data_Center",
+      "all_hours_MAE": 8.343,
+      "all_hours_RMSE": 30.297,
+      "all_hours_R2": 0.1087,
+      "clean_hours_MAE": 3.674,
+      "clean_hours_RMSE": 4.899,
+      "clean_hours_R2": 0.8328,
+      "cqr_coverage": 0.7512,
+      "cqr_mean_half_width": 6.04
+    },
+    {
+      "building_id": "Sports_Complex",
+      "all_hours_MAE": 6.389,
+      "all_hours_RMSE": 11.154,
+      "all_hours_R2": 0.8289,
+      "clean_hours_MAE": 5.274,
+      "clean_hours_RMSE": 7.592,
+      "clean_hours_R2": 0.9117,
+      "cqr_coverage": 0.7971,
+      "cqr_mean_half_width": 9.27
+    }
+  ],
+  "sentinel_evaluation": {
+    "point_level": {
+      "Precision": 0.9953,
+      "Recall": 0.9984,
+      "F1": 0.9968,
+      "TP": 630,
+      "FP": 3,
+      "FN": 1
+    },
+    "incident_level": {
+      "true_incidents": 610,
+      "caught_incidents": 609,
+      "incident_recall": 0.9984
+    },
+    "per_fault_class": [
+      {
+        "fault_type": "Heavy Equipment Overload",
+        "total": 191,
+        "caught": 191,
+        "recall_pct": 100.0
+      },
+      {
+        "fault_type": "Lighting Relay Jam / Basal Creep",
+        "total": 98,
+        "caught": 98,
+        "recall_pct": 100.0
+      },
+      {
+        "fault_type": "Off-Hours HVAC Leakage",
+        "total": 220,
+        "caught": 220,
+        "recall_pct": 100.0
+      },
+      {
+        "fault_type": "Power Phase Loss / Sensor Fault",
+        "total": 122,
+        "caught": 121,
+        "recall_pct": 99.18
+      }
+    ]
+  },
+  "diagnostic_evaluation": {
+    "xgb_fault_accuracy": 0.9984,
+    "rf_fault_accuracy": 1.0,
+    "classes": [
+      "Heavy Equipment Overload",
+      "Lighting Relay Jam / Basal Creep",
+      "Off-Hours HVAC Leakage",
+      "Power Phase Loss / Sensor Fault"
+    ],
+    "limitation_disclosure": "Diagnostic classifier is trained on labeled synthetic fault archetypes (Off-Hours HVAC Leakage, Heavy Equipment Overload, Power Phase Loss, Lighting Relay Jam / Basal Creep); field validation and SHAP != causation guardrails apply."
+  },
+  "solar_benchmark": {
+    "comparison": [
+      {
+        "Model": "Physical PV Baseline",
+        "Test MAE (kWh)": 1.181,
+        "Test RMSE (kWh)": 2.274,
+        "Test R2": 0.9932
+      },
+      {
+        "Model": "Ridge Solar",
+        "Test MAE (kWh)": 4.474,
+        "Test RMSE (kWh)": 7.372,
+        "Test R2": 0.9285
+      },
+      {
+        "Model": "LightGBM Solar",
+        "Test MAE (kWh)": 0.076,
+        "Test RMSE (kWh)": 0.141,
+        "Test R2": 1.0
+      }
+    ],
+    "test_records": 28071
+  },
+  "drift_audit": {
+    "features": [
+      {
+        "feature": "total_power_kwh",
+        "train_mean": 87.14,
+        "test_mean": 71.508,
+        "psi": 0.1281,
+        "ks_stat": 0.1161,
+        "ks_pvalue": 0.0,
+        "status": "Moderate Shift"
+      },
+      {
+        "feature": "temperature_c",
+        "train_mean": 26.814,
+        "test_mean": 21.283,
+        "psi": 0.9412,
+        "ks_stat": 0.316,
+        "ks_pvalue": 0.0,
+        "status": "Significant Drift"
+      },
+      {
+        "feature": "humidity_pct",
+        "train_mean": 72.334,
+        "test_mean": 73.257,
+        "psi": 0.0468,
+        "ks_stat": 0.077,
+        "ks_pvalue": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "solar_generation_kwh",
+        "train_mean": 20.756,
+        "test_mean": 21.158,
+        "psi": 0.0005,
+        "ks_stat": 0.0082,
+        "ks_pvalue": 0.1838,
+        "status": "Stable"
+      },
+      {
+        "feature": "occupancy_rate",
+        "train_mean": 0.397,
+        "test_mean": 0.424,
+        "psi": 0.007,
+        "ks_stat": 0.037,
+        "ks_pvalue": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "power_factor",
+        "train_mean": 0.941,
+        "test_mean": 0.945,
+        "psi": 0.184,
+        "ks_stat": 0.1812,
+        "ks_pvalue": 0.0,
+        "status": "Moderate Shift"
+      }
+    ],
+    "significant_drift_count": 1
+  },
+  "bdg2_honest_day_ahead": {
+    "protocol": "midnight_day_ahead_zero_1h_leakage",
+    "audit_note": "Legacy pooled R2 > 0.99 was inflated by inter-building scale variance (41 kWh Lorena vs 933 kWh Otilia) plus 1h lag features. Macro_Per_Building_R2 reports true within-building predictive skill under 24h origin.",
+    "results": [
+      {
+        "Model": "Yesterday Baseline",
+        "Pooled_R2_Scale_Inflated": 0.9907,
+        "Macro_Per_Building_R2": 0.6125,
+        "Macro_Per_Building_MAE": 15.29,
+        "Pooled_MAE": 15.313,
+        "Pooled_RMSE": 26.918
+      },
+      {
+        "Model": "Ridge Regression",
+        "Pooled_R2_Scale_Inflated": 0.9953,
+        "Macro_Per_Building_R2": 0.7712,
+        "Macro_Per_Building_MAE": 12.523,
+        "Pooled_MAE": 12.549,
+        "Pooled_RMSE": 19.105
+      },
+      {
+        "Model": "XGBoost L1",
+        "Pooled_R2_Scale_Inflated": 0.9952,
+        "Macro_Per_Building_R2": 0.8032,
+        "Macro_Per_Building_MAE": 11.725,
+        "Pooled_MAE": 11.76,
+        "Pooled_RMSE": 19.346
+      },
+      {
+        "Model": "LightGBM L1",
+        "Pooled_R2_Scale_Inflated": 0.9957,
+        "Macro_Per_Building_R2": 0.8167,
+        "Macro_Per_Building_MAE": 11.174,
+        "Pooled_MAE": 11.203,
+        "Pooled_RMSE": 18.362
+      }
+    ],
+    "test_records": 69326
+  },
+  "split_dates": {
+    "train": [
+      "2024-01-15 00:00:00",
+      "2025-03-19 23:00:00"
+    ],
+    "val": [
+      "2025-03-20 00:00:00",
+      "2025-07-04 23:00:00"
+    ],
+    "cal": [
+      "2025-07-05 00:00:00",
+      "2025-09-14 23:00:00"
+    ],
+    "test": [
+      "2025-09-15 00:00:00",
+      "2025-12-31 23:00:00"
+    ]
+  }
+}

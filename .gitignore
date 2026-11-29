@@ -1,39 +1,49 @@
-# Python virtual environments
+# Python virtual environments & caches
 .venv/
-env/
 venv/
+env/
 ENV/
-
-# Byte-compiled / optimized files
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Distribution / packaging
+*.egg-info/
 build/
 dist/
-*.egg-info/
 
-# IDE & Editor files
+# Test, lint & coverage caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend dependencies & build outputs
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/npm-debug.log*
+frontend/.env*
+
+# Local secrets, logs & runtime state
+.local/
+.env
+.env.*
+!.env.example
+*.log
+
+# Generated runtime databases, caches & transient MLOps outputs
+data/nexus/campus_nexus.db*
+data/nexus/analytics.duckdb*
+data/nexus/backups/
+data/nexus/parquet/
+mlruns/
+model_registry/challenger-*.json
+reports/generated/
+
+# IDE & OS artifacts
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS files
 .DS_Store
 Thumbs.db
-
-# Jupyter checkpoint files
-.ipynb_checkpoints/
-
-# Streamlit config
-.streamlit/*
-!.streamlit/config.toml
-
-# Local folders for Report & Viva (kept locally)
-Report/
-Viva/
-scripts/
-*.pptx
-*.pdf

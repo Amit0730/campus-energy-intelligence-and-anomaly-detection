@@ -1,0 +1,236 @@
+"""Isolated Experimental Research Suite: TFT, GNN, RL Microgrid vs MILP, and Federated Learning.
+
+Every module documents dataset specification, baseline, evaluation protocol, and limitations.
+Experimental modules are strictly isolated from main operational pipelines unless promoted.
+"""
+
+from typing import Any, Dict, List
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+
+from backend.config import LEGACY_WEBAPP_DIR, get_settings
+from microgrid.simulator import build_microgrid_horizon_profile
+from optimization.solver import solve_microgrid_milp
+
+
+class MiniTemporalFusionNet(nn.Module):
+    """Compact Variable-Selection + Multi-Head Self-Attention Temporal Fusion benchmark block."""
+
+    def __init__(self, in_dim: int, d_model: int = 32):
+        super().__init__()
+        self.proj = nn.Linear(in_dim, d_model)
+        self.attn = nn.MultiheadAttention(embed_dim=d_model, num_heads=4, batch_first=True)
+        self.ff = nn.Sequential(nn.Linear(d_model, 32), nn.GELU(), nn.Linear(32, 1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.proj(x)
+        attn_out, _ = self.attn(h, h, h)
+        return self.ff((h + attn_out)[:, -1, :]).squeeze(-1)
+
+
+def run_tft_experiment(max_rows: int = 6000) -> Dict[str, Any]:
+    """Isolated Temporal Fusion Transformer experiment vs Persistence/Ridge baseline."""
+    torch.manual_seed(42)
+    raw = pd.read_csv(LEGACY_WEBAPP_DIR / "data" / "raw_campus_energy_data.csv", parse_dates=["timestamp"])
+    b_df = raw[raw["building_id"] == "Academic_Block_1"].sort_values("timestamp").tail(max_rows).reset_index(drop=True)
+    b_df["hour_sin"] = np.sin(2 * np.pi * b_df["hour"] / 24.0)
+    b_df["hour_cos"] = np.cos(2 * np.pi * b_df["hour"] / 24.0)
+    b_df["yesterday"] = b_df["total_power_kwh"].shift(24)
+    b_df = b_df.dropna().reset_index(drop=True)
+
+    feats = ["hour_sin", "hour_cos", "is_weekend", "temperature_c", "occupancy_rate", "yesterday"]
+    X = b_df[feats].to_numpy(dtype=np.float32)
+    y = b_df["total_power_kwh"].to_numpy(dtype=np.float32)
+    # Build 24h sequence windows
+    seq_len = 24
+    Xs, ys, y_base = [], [], []
+    for i in range(seq_len, len(X)):
+        Xs.append(X[i - seq_len : i])
+        ys.append(y[i])
+        y_base.append(float(b_df["yesterday"].iloc[i]))
+    Xs_arr = np.asarray(Xs, dtype=np.float32)
+    ys_arr = np.asarray(ys, dtype=np.float32)
+    base_arr = np.asarray(y_base, dtype=np.float32)
+
+    split = int(len(Xs_arr) * 0.80)
+    mu, sd = Xs_arr[:split].mean(axis=(0, 1), keepdims=True), Xs_arr[:split].std(axis=(0, 1), keepdims=True) + 1e-5
+    X_tr = torch.tensor((Xs_arr[:split] - mu) / sd)
+    y_tr = torch.tensor(ys_arr[:split])
+    X_te = torch.tensor((Xs_arr[split:] - mu) / sd)
+    y_te = ys_arr[split:]
+    base_te = base_arr[split:]
+
+    device = torch.device(get_settings().resolved_device())
+    mdl = MiniTemporalFusionNet(in_dim=len(feats)).to(device)
+    opt = torch.optim.AdamW(mdl.parameters(), lr=3e-3)
+    loss_fn = nn.L1Loss()
+    loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(X_tr, y_tr), batch_size=256, shuffle=True)
+    mdl.train()
+    for _ in range(10):
+        for xb, yb in loader:
+            xb, yb = xb.to(device), yb.to(device)
+            opt.zero_grad()
+            loss = loss_fn(mdl(xb), yb)
+            loss.backward()
+            opt.step()
+
+    mdl.eval()
+    with torch.no_grad():
+        preds = np.maximum(0.0, mdl(X_te.to(device)).cpu().numpy())
+
+    tft_mae = round(float(np.mean(np.abs(y_te - preds))), 3)
+    base_mae = round(float(np.mean(np.abs(y_te - base_te))), 3)
+    return {
+        "module": "Temporal Fusion Transformer (Isolated Experiment)",
+        "dataset": "Academic_Block_1 tail 6000h (24h window sequences)",
+        "baseline_yesterday_mae": base_mae,
+        "tft_mae": tft_mae,
+        "promoted_to_production": False,
+        "limitations": "Experimental single-building sequence benchmark; requires full 8-building hyperparameter tuning before promotion over LightGBM L1.",
+    }
+
+
+def run_gnn_experiment() -> Dict[str, Any]:
+    """Isolated Spatial-Temporal Message-Passing GNN over the 8-building Campus Graph."""
+    torch.manual_seed(42)
+    raw = pd.read_csv(LEGACY_WEBAPP_DIR / "data" / "raw_campus_energy_data.csv", parse_dates=["timestamp"])
+    piv = raw.pivot_table(index="timestamp", columns="building_id", values="total_power_kwh").dropna().tail(1500)
+    vals = piv.to_numpy(dtype=np.float32)  # (T, 8)
+    mu, sd = vals[:1000].mean(axis=0, keepdims=True), vals[:1000].std(axis=0, keepdims=True) + 1e-5
+    norm = (vals - mu) / sd
+
+    # Normalized campus correlation adjacency matrix A_hat
+    corr = np.corrcoef(norm[:1000].T)
+    adj = np.maximum(0.0, corr)
+    adj = adj / np.maximum(adj.sum(axis=1, keepdims=True), 1e-5)
+    A = torch.tensor(adj, dtype=torch.float32)
+
+    X_in = torch.tensor(norm[:-24])  # t-24 predicting t
+    Y_out = torch.tensor(norm[24:])
+    split = int(len(X_in) * 0.80)
+
+    # Single-layer Graph Message-Passing Linear Predictor vs Per-Node Persistence
+    W_self = nn.Parameter(torch.eye(8) * 0.6)
+    W_neigh = nn.Parameter(torch.zeros(8, 8))
+    opt = torch.optim.Adam([W_self, W_neigh], lr=2e-2)
+    for _ in range(40):
+        opt.zero_grad()
+        pred = X_in[:split] @ W_self + (X_in[:split] @ A.T) @ W_neigh
+        loss = torch.mean(torch.abs(pred - Y_out[:split]))
+        loss.backward()
+        opt.step()
+
+    with torch.no_grad():
+        pred_te = (X_in[split:] @ W_self + (X_in[split:] @ A.T) @ W_neigh).numpy() * sd + mu
+        true_te = Y_out[split:].numpy() * sd + mu
+        base_te = X_in[split:].numpy() * sd + mu
+
+    gnn_mae = round(float(np.mean(np.abs(true_te - pred_te))), 3)
+    base_mae = round(float(np.mean(np.abs(true_te - base_te))), 3)
+    return {
+        "module": "Graph Neural Network Campus Load Passing (Isolated Experiment)",
+        "dataset": "8-building synchronized pivot (1500h, 24h lag)",
+        "baseline_persistence_mae": base_mae,
+        "gnn_mae": gnn_mae,
+        "promoted_to_production": False,
+        "limitations": "Static correlation adjacency over 8 nodes; tree ensembles with building context currently remain simpler and stronger.",
+    }
+
+
+def run_rl_microgrid_experiment(episodes: int = 30) -> Dict[str, Any]:
+    """Compare Policy-Gradient RL battery agent vs Rule-Based & OR-Tools MILP inside isolated simulation."""
+    prof = build_microgrid_horizon_profile(horizon_hours=24, solar_scale=1.0)
+    load = np.asarray(prof["base_load_kw"], dtype=float)
+    solar = np.asarray(prof["solar_kw"], dtype=float)
+    tariff = np.asarray(prof["tariff_inr"], dtype=float)
+    hours = prof["hours"]
+
+    # 1. Rule-based baseline (charge midday 10-15, discharge 17-21)
+    soc = 250.0
+    rule_cost = 0.0
+    for t in range(24):
+        net = load[t] - solar[t]
+        act = -90.0 if (10 <= hours[t] <= 15 and soc < 450) else (90.0 if (17 <= hours[t] <= 21 and soc > 85) else 0.0)
+        soc = float(np.clip(soc - act, 75.0, 460.0))
+        grid = max(0.0, net - act)
+        rule_cost += grid * tariff[t]
+
+    # 2. MILP Optimal baseline
+    milp = solve_microgrid_milp(horizon_hours=24, ev_demand_kwh=0.0, flexible_shift_pct=0.0)
+
+    # 3. Simple REINFORCE linear policy over (hour_norm, soc_norm, tariff_norm)
+    rng = np.random.default_rng(42)
+    weights = np.zeros(3)
+    best_rl_cost = 1e12
+    for _ in range(episodes):
+        ep_soc = 250.0
+        ep_cost = 0.0
+        grads, rewards = [], []
+        for t in range(24):
+            state = np.array([hours[t] / 24.0, ep_soc / 500.0, tariff[t] / 12.0])
+            mean_act = float(np.tanh(state @ weights) * 120.0)
+            act = float(np.clip(mean_act + rng.normal(0, 20.0), -150.0, 150.0))
+            next_soc = float(np.clip(ep_soc - act, 75.0, 460.0))
+            actual_flow = ep_soc - next_soc  # >0 discharge, <0 charge
+            grid = max(0.0, load[t] - solar[t] - actual_flow)
+            step_cost = grid * tariff[t]
+            ep_cost += step_cost
+            ep_soc = next_soc
+            grads.append(state * (act - mean_act) / 400.0)
+            rewards.append(-step_cost)
+        best_rl_cost = min(best_rl_cost, ep_cost)
+        ret = sum(rewards)
+        for g in grads:
+            weights += 1e-5 * ret * g
+
+    return {
+        "module": "Reinforcement Learning Microgrid Dispatch (Isolated Experiment)",
+        "episodes": episodes,
+        "rule_based_energy_cost_inr": round(rule_cost, 2),
+        "rl_best_episode_cost_inr": round(best_rl_cost, 2),
+        "milp_optimal_cost_inr": round(float(milp.get("cost_after_inr", rule_cost)), 2),
+        "promoted_to_production": False,
+        "limitations": "MILP provides provable global optimum and strict constraint guarantees; RL remains simulation-only research.",
+    }
+
+
+def run_federated_learning_experiment(rounds: int = 4) -> Dict[str, Any]:
+    """Simulate FedAvg across 3 virtual university campuses (Synthetic, BDG2 Fox, Multi-Campus North)."""
+    rng = np.random.default_rng(42)
+    # 3 local campus clients with Ridge linear parameters trained locally without sharing raw data
+    clients = []
+    for scale in (1.0, 1.35, 0.85):
+        X = rng.normal(0, 1, size=(400, 4))
+        true_w = np.array([12.0, -4.5, 8.0, 3.0]) * scale
+        y = 80.0 * scale + X @ true_w + rng.normal(0, 2.0, size=400)
+        clients.append((X, y))
+
+    w_global = np.zeros(4)
+    b_global = 80.0
+    history: List[Dict[str, Any]] = []
+    for r in range(1, rounds + 1):
+        local_ws, local_bs, maes = [], [], []
+        for X, y in clients:
+            w, b = w_global.copy(), b_global
+            for _ in range(15):
+                pred = X @ w + b
+                err = pred - y
+                w -= 0.05 * (X.T @ err) / len(y)
+                b -= 0.05 * float(np.mean(err))
+            local_ws.append(w)
+            local_bs.append(b)
+            maes.append(float(np.mean(np.abs((X @ w + b) - y))))
+        w_global = np.mean(local_ws, axis=0)
+        b_global = float(np.mean(local_bs))
+        history.append({"round": r, "mean_client_mae": round(float(np.mean(maes)), 3)})
+
+    return {
+        "module": "Federated Learning Multi-Campus FedAvg (Isolated Experiment)",
+        "campuses": ["Campus_A_Synthetic", "Campus_B_BDG2_Fox", "Campus_C_North_Quad"],
+        "rounds": rounds,
+        "convergence": history,
+        "promoted_to_production": False,
+        "limitations": "Simulated homogeneous feature space across 3 clients; real multi-campus federation requires schema alignment and secure aggregation.",
+    }

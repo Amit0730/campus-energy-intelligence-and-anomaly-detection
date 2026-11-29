@@ -1,0 +1,14 @@
+[project]
+name = "campus-nexus"
+version = "1.0.0"
+description = "CAMPUS NEXUS & NEXUS AI — Local-First Campus Energy Management and Autonomous Optimization System"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Amit Kumar Singh" },
+  { name = "Atharva Rotake" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "GitHub_WebApp/tests"]
+pythonpath = ["."]
