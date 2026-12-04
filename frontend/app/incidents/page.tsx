@@ -1,5 +1,2 @@
-import { IncidentsMaintenanceView } from "@/components/views/IncidentsMaintenanceView";
-
-export default function IncidentsPage() {
-  return <IncidentsMaintenanceView mode="incidents" />;
-}
+import { EnergyAlerts } from "@/components/EnergyAlerts";
+export default function AlertsPage() { return <EnergyAlerts />; }

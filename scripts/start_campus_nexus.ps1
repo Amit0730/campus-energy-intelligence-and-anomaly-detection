@@ -105,8 +105,8 @@ if ($webEndpoint.Start) {
 Write-Host "Waiting for the API and dashboard. First startup can take a few minutes."
 Wait-ForPage "$Dashboard/" 'CAMPUS NEXUS' $FrontendProc $FrontendError
 Wait-ForPage "$Dashboard$overviewPath" '"data_origin_label"' $FrontendProc $FrontendError
-Wait-ForPage "$Dashboard/digital-twin" 'CAMPUS NEXUS' $FrontendProc $FrontendError
-Wait-ForPage "$Dashboard/api/v1/digital-twin/snapshot?mode=live" '"buildings"' $FrontendProc $FrontendError
+Wait-ForPage "$Dashboard/forecasting" 'Day-ahead forecast' $FrontendProc $FrontendError
+Wait-ForPage "$Dashboard/incidents" 'Energy alerts' $FrontendProc $FrontendError
 
 $StreamlitProc = $null
 if ($WithStreamlit) {

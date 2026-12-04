@@ -1,7 +1,10 @@
 """Sprint 10 QA, Resilience, Fault Injection, Prompt Safety & Performance Tests."""
 
+from contextlib import closing
 from datetime import datetime, timezone
 import os
+from pathlib import Path
+import sqlite3
 import time
 from fastapi.testclient import TestClient
 import pytest
@@ -135,7 +138,10 @@ def test_corrupted_telemetry_validation_dedup_backup_and_audit(api_client: TestC
     # Real SQLite DB backup + immutable audit trail verification
     bkp = api_client.post("/api/v1/system/backup", headers=admin_h)
     assert bkp.status_code == 200
-    assert os.path.exists(bkp.json()["backup_file"])
+    backup = Path(bkp.json()["backup_file"])
+    with closing(sqlite3.connect(f"{backup.resolve().as_uri()}?mode=ro", uri=True)) as snapshot:
+        assert snapshot.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+        assert snapshot.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0
 
     logs = api_client.get("/api/v1/audit-logs?limit=20", headers=admin_h)
     assert logs.status_code == 200 and logs.json()["count"] >= 1

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Dict
 import pandas as pd
 
-from backend.config import LEGACY_WEBAPP_DIR
+from backend.config import LEGACY_WEBAPP_DIR, get_settings
 from backend.database import init_db, session_scope
 from backend.db_models import Building, Equipment, Incident, ModelRegistryEntry, SystemState, User
 from backend.security import hash_password
@@ -48,18 +48,24 @@ def seed_database() -> None:
     """Seed users, buildings, equipment, initial incidents, and legacy model registry entries."""
     init_db()
     with session_scope() as db:
-        # 1. Seed initial local RBAC accounts if empty (local dev credentials configurable via env)
+        # 1. Seed the initial administrator, plus demo roles in local environments.
         if db.query(User).count() == 0:
-            default_pw = os.environ.get("NEXUS_DEFAULT_PASSWORD", "NexusLocal#2026")
+            local_password = "NexusLocal#2026"
+            production = get_settings().environment == "production"
+            default_pw = os.environ.get("NEXUS_DEFAULT_PASSWORD", "" if production else local_password)
+            if production and (
+                default_pw == local_password or not 16 <= len(default_pw.encode("utf-8")) <= 72
+            ):
+                raise RuntimeError("Set a unique NEXUS_DEFAULT_PASSWORD of 16–72 UTF-8 bytes for the production administrator.")
             pw_hash = hash_password(default_pw)
-            seed_users = [
-                User(username="admin", email="admin@campusnexus.local", full_name="Campus Nexus Administrator", password_hash=pw_hash, role="Administrator"),
-                User(username="operator", email="operator@campusnexus.local", full_name="Chief Energy Operator", password_hash=pw_hash, role="Energy Operator"),
-                User(username="engineer", email="engineer@campusnexus.local", full_name="Lead Maintenance Engineer", password_hash=pw_hash, role="Maintenance Engineer"),
-                User(username="researcher", email="researcher@campusnexus.local", full_name="ML Energy Researcher", password_hash=pw_hash, role="Researcher"),
-                User(username="viewer", email="viewer@campusnexus.local", full_name="Campus Sustainability Viewer", password_hash=pw_hash, role="Viewer"),
-            ]
-            db.add_all(seed_users)
+            db.add(User(username="admin", email="admin@campusnexus.local", full_name="Campus Nexus Administrator", password_hash=pw_hash, role="Administrator"))
+            if not production:
+                db.add_all([
+                    User(username="operator", email="operator@campusnexus.local", full_name="Chief Energy Operator", password_hash=pw_hash, role="Energy Operator"),
+                    User(username="engineer", email="engineer@campusnexus.local", full_name="Lead Maintenance Engineer", password_hash=pw_hash, role="Maintenance Engineer"),
+                    User(username="researcher", email="researcher@campusnexus.local", full_name="ML Energy Researcher", password_hash=pw_hash, role="Researcher"),
+                    User(username="viewer", email="viewer@campusnexus.local", full_name="Campus Sustainability Viewer", password_hash=pw_hash, role="Viewer"),
+                ])
 
         # 2. Seed Emergency Stop & Physical Control state
         if db.query(SystemState).filter(SystemState.key == "emergency_stop").first() is None:

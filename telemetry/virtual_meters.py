@@ -36,6 +36,10 @@ class VirtualCampusMeters:
         from backend.seed import BUILDING_PROFILES
         self.profiles = BUILDING_PROFILES
 
+    def resume_after(self, timestamp: datetime) -> None:
+        saved = timestamp if timestamp.tzinfo else timestamp.replace(tzinfo=timezone.utc)
+        self._sim_clock = max(self._sim_clock, saved)
+
     def set_fault_injection(self, building_id: str, fault_type: str, multiplier: float = 1.6) -> None:
         self._injected_fault = {"building_id": building_id, "fault_type": fault_type, "multiplier": multiplier}
 

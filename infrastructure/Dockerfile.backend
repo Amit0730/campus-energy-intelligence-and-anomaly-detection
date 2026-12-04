@@ -1,0 +1,61 @@
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=2
+
+RUN apt-get update && apt-get install --no-install-recommends -y libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.3.0' \
+    && sed 's/^xgboost>=/xgboost-cpu>=/' requirements.txt > /tmp/backend-requirements.txt \
+    && pip install -r /tmp/backend-requirements.txt \
+    && rm /tmp/backend-requirements.txt
+
+COPY backend backend
+COPY digital_twin digital_twin
+COPY microgrid microgrid
+COPY ml_engine ml_engine
+COPY nexus_ai nexus_ai
+COPY optimization optimization
+COPY reports reports
+COPY research research
+COPY simulation simulation
+COPY src src
+COPY telemetry telemetry
+COPY docs/AUDIT_REPORT.md docs/AUDIT_REPORT.md
+COPY model_registry/nexus_v2 model_registry/nexus_v2
+COPY GitHub_WebApp/src/data_generator.py GitHub_WebApp/src/data_generator.py
+COPY GitHub_WebApp/data GitHub_WebApp/data
+COPY GitHub_WebApp/energy_console/data/day_ahead/experiment.json GitHub_WebApp/energy_console/data/day_ahead/experiment.json
+COPY GitHub_WebApp/energy_console/data/day_ahead/real_meter.json GitHub_WebApp/energy_console/data/day_ahead/real_meter.json
+COPY infrastructure/start_backend.sh /app/start_backend.sh
+
+# A clean checkout of the legacy submodule can omit these benchmark inputs.
+RUN test -s GitHub_WebApp/data/bdg2/bdg2_campus_hourly.csv.gz \
+    && test -s GitHub_WebApp/data/bdg2/bdg2_solar_sample.csv.gz \
+    && test -s GitHub_WebApp/data/monthly_billing_summary.csv \
+    && useradd --uid 10001 --create-home nexus \
+    && install -d -o nexus -g nexus /state /app/data/nexus /app/mlruns /app/research/lora_data \
+    && sed -i 's/\r$//' /app/start_backend.sh
+
+ENV NEXUS_ENVIRONMENT=production \
+    NEXUS_DEVICE_MODE=cpu \
+    NEXUS_LLM_PROVIDER=none \
+    NEXUS_MQTT_ENABLED=false \
+    NEXUS_PHYSICAL_CONTROL_ENABLED=false \
+    NEXUS_DATABASE_URL=sqlite:////state/campus_nexus.db \
+    NEXUS_DUCKDB_PATH=/state/analytics.duckdb \
+    NEXUS_PARQUET_DIR=/state/parquet \
+    NEXUS_MODEL_REGISTRY_DIR=/state/models \
+    NEXUS_MLFLOW_TRACKING_URI=sqlite:////state/mlflow.db \
+    NEXUS_REPORTS_DIR=/state/reports \
+    MLFLOW_DISABLE_TELEMETRY=true
+
+USER nexus
+EXPOSE 8000
+ENTRYPOINT ["/bin/sh", "/app/start_backend.sh"]

@@ -10,17 +10,17 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
+import "./energy.css";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "CAMPUS NEXUS — Autonomous Campus Energy Intelligence",
-  description:
-    "Local-First Campus Energy Management, Digital Twin & NEXUS AI Optimization System",
+  title: "Campus Nexus | Campus energy",
+  description: "Explore building electricity use, day-ahead forecasts and energy alerts.",
   manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15803D",
+  themeColor: "#143e30",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

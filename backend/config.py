@@ -67,6 +67,9 @@ class NexusSettings(BaseSettings):
     # Compute Device
     device_mode: Literal["auto", "cpu", "cuda"] = "auto"
 
+    # CORS
+    cors_origins: str = "http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:8501"
+
     def resolved_device(self) -> str:
         if self.device_mode == "cpu":
             return "cpu"

@@ -7,6 +7,7 @@ import logging
 import time
 from typing import Any, Dict, List, Optional
 import paho.mqtt.client as mqtt
+from sqlalchemy import func
 
 from backend.config import get_settings
 from backend.database import session_scope
@@ -120,6 +121,10 @@ class TelemetryService:
     async def start(self) -> None:
         self._loop = asyncio.get_running_loop()
         self._init_device_registry()
+        with session_scope() as db:
+            latest = db.query(func.max(TelemetryLive.timestamp)).filter_by(data_source="simulated_iot").scalar()
+            if latest is not None:
+                self.meters.resume_after(latest)
         if self.settings.mqtt_enabled:
             await self.broker.start()
             self._connect_mqtt()

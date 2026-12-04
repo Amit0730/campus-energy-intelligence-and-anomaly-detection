@@ -1,18 +1,20 @@
 """System Health, Audit Logs, Emergency Stop, Hardware Info & Backup/Restore Endpoints."""
 
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import platform
-import shutil
+import sqlite3
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 import torch
 
 from backend.analytics_store import AnalyticsStore
-from backend.config import ROOT_DIR, get_settings
+from backend.config import get_settings
 from backend.database import get_db
 from backend.db_models import AuditLog, User
 from backend.schemas import EmergencyStopRequest
@@ -92,16 +94,25 @@ def create_backup(
     user: User = Depends(require_roles(["Administrator"])),
     db: Session = Depends(get_db),
 ):
-    settings = get_settings()
-    if not settings.database_url.startswith("sqlite"):
+    database_url = make_url(get_settings().database_url)
+    if database_url.get_backend_name() != "sqlite":
         raise HTTPException(status_code=400, detail="File backup endpoint applies to local SQLite DB; use pg_dump for PostgreSQL.")
-    db_path = Path(settings.database_url.replace("sqlite:///", ""))
-    backup_dir = ROOT_DIR / "data" / "nexus" / "backups"
+    if not database_url.database or database_url.database == ":memory:":
+        raise HTTPException(status_code=400, detail="File backup requires a file-backed SQLite database.")
+    db_path = Path(database_url.database).resolve()
+    backup_dir = db_path.parent / "backups"
     backup_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     dest = backup_dir / f"campus_nexus_{ts}.db"
-    db.commit()
-    shutil.copy2(db_path, dest)
+    partial = dest.with_suffix(".db.partial")
+    try:
+        with closing(sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)) as source:
+            with closing(sqlite3.connect(partial)) as target:
+                source.backup(target)
+        partial.replace(dest)
+    except (OSError, sqlite3.Error):
+        partial.unlink(missing_ok=True)
+        raise
     record_audit_log(db, actor=user.username, actor_role=user.role, action="system_backup", resource=dest.name)
     return {"backup_file": str(dest), "size_bytes": dest.stat().st_size}
 

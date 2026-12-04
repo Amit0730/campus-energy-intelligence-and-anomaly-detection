@@ -97,3 +97,17 @@ Override default seed password by setting `NEXUS_DEFAULT_PASSWORD` before first 
 - `researcher` (`Researcher`)
 - `viewer` (`Viewer`)
 *(Local dev fallback when `NEXUS_DEFAULT_PASSWORD` is unset: `NexusLocal#2026`)*
+
+## 6. Hosted FastAPI Backend for Vercel
+
+Build from the repository root with the populated `GitHub_WebApp` checkout that contains the BDG2, billing, and day-ahead artifacts. The pinned legacy submodule commit alone lacks some of those artifacts. The container build copies the serving datasets and model bundle, and excludes local databases, backups, credentials, and logs.
+
+```text
+docker build -f infrastructure/Dockerfile.backend -t campus-nexus-backend .
+docker volume create campus-nexus-state
+docker run -p 127.0.0.1:8000:8000 --env-file .env.hosted --mount type=volume,source=campus-nexus-state,target=/state campus-nexus-backend
+```
+
+Set `NEXUS_JWT_SECRET` and `NEXUS_DEFAULT_PASSWORD` as runtime secrets in your host or in a private, untracked `.env.hosted` for the command above. Set `NEXUS_CORS_ORIGINS` to the Vercel production origin, for example `https://frontend-two-ochre-24.vercel.app`. First boot creates the administrator in the mounted database. Later boots use that existing account. Mount writable persistent storage at `/state` and run a single replica. Start with 2 GiB RAM and benchmark the operations you intend to run. The hosted defaults use simulated telemetry, disable physical control, and use the deterministic assistant backend.
+
+Put a TLS-capable reverse proxy or HTTPS tunnel in front of the container, with WebSocket upgrades enabled. Verify that `/api/v1/health` serves the Campus Nexus health JSON and `/ws/telemetry` returns a pong for a ping. Set `NEXT_PUBLIC_API_URL` on the Vercel project to the backend HTTPS origin, with no path, then build and deploy the frontend so both its API rewrite and its WebSocket URL target that origin.

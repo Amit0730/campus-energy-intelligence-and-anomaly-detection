@@ -52,10 +52,13 @@ def list_incidents(
     building_id: Optional[str] = Query(default=None),
     state: Optional[str] = Query(default=None),
     severity: Optional[str] = Query(default=None),
+    source_dataset: Optional[str] = Query(default=None),
     limit: int = Query(default=50, ge=1, le=300),
     db: Session = Depends(get_db),
 ):
     q = db.query(Incident)
+    if source_dataset:
+        q = q.filter(Incident.source_dataset == source_dataset)
     if building_id and building_id != "all":
         q = q.filter(Incident.building_id == building_id)
     if state and state != "all":

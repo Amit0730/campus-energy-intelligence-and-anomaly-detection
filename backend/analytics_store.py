@@ -67,6 +67,10 @@ class AnalyticsStore:
         where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
 
         solar_expr = "SUM(solar_generation_kwh)" if dataset != "bdg2" else "0.0"
+        solar_count = (
+            "COUNT(DISTINCT (building_id, timestamp)) FILTER (WHERE solar_generation_kwh IS NOT NULL)"
+            if dataset != "bdg2" else "0"
+        )
         net_expr = "SUM(net_grid_kwh)" if dataset != "bdg2" else "SUM(total_power_kwh)"
         cost_expr = "SUM(net_energy_cost_inr)" if dataset != "bdg2" else "0.0"
         co2_expr = "SUM(net_co2_kg)" if dataset != "bdg2" else "SUM(total_power_kwh) * 0.45"
@@ -77,10 +81,13 @@ class AnalyticsStore:
                 {where_sql}
             ),
             bounds AS (
-                SELECT MAX(timestamp) - INTERVAL '{int(max(1, min(days, 730)))} days' AS min_ts FROM filtered
+                SELECT DATE_TRUNC('day', MAX(timestamp)) - INTERVAL '{int(max(1, min(days, 730))) - 1} days' AS min_ts FROM filtered
             )
             SELECT
                 DATE_TRUNC('day', timestamp)::DATE::VARCHAR AS day,
+                COUNT(DISTINCT (building_id, timestamp))
+                    FILTER (WHERE total_power_kwh IS NOT NULL) AS usage_readings,
+                {solar_count} AS solar_readings,
                 ROUND(SUM(total_power_kwh), 2) AS gross_kwh,
                 ROUND({solar_expr}, 2) AS solar_kwh,
                 ROUND({net_expr}, 2) AS net_grid_kwh,

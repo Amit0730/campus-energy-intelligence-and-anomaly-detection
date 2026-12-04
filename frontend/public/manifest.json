@@ -1,11 +1,11 @@
 {
-  "name": "CAMPUS NEXUS — Autonomous Energy Intelligence",
-  "short_name": "CAMPUS NEXUS",
-  "description": "Local-First Campus Energy Management & NEXUS AI Autonomous Optimization System",
+  "name": "Campus Nexus | Campus energy",
+  "short_name": "Campus Nexus",
+  "description": "Building electricity use, day-ahead forecasts and energy alerts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#059669",
+  "background_color": "#f5f7f2",
+  "theme_color": "#143e30",
   "icons": [
     {
       "src": "/icon.svg",

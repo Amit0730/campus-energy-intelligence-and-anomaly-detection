@@ -79,8 +79,20 @@ export async function downloadReport(reportType: string, format: "pdf" | "csv" |
 
 export function getWebSocketUrl(channel: "telemetry" | "incidents" | "agent" | "optimization"): string {
   if (typeof window === "undefined") return "";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (apiUrl) {
+    try {
+      const parsed = new URL(apiUrl);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+      const proto = parsed.protocol === "https:" ? "wss:" : "ws:";
+      return `${proto}//${parsed.host}/ws/${channel}`;
+    } catch {
+      return "";
+    }
+  }
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   const host = window.location.hostname;
+  if (!(["localhost", "127.0.0.1", "[::1]"].includes(host))) return "";
   const port = process.env.NEXT_PUBLIC_NEXUS_API_PORT || "8000";
   return `${proto}//${host}:${port}/ws/${channel}`;
 }

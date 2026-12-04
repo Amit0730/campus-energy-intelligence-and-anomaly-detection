@@ -1,13 +1,15 @@
 """Sprint 10 End-to-End Playwright Browser Verification Suite (Next.js + FastAPI)."""
 
-import os
+from decimal import Decimal, ROUND_HALF_UP
+import re
 from pathlib import Path
 import platform
 import subprocess
 import sys
 import time
 import urllib.request
-from playwright.sync_api import sync_playwright
+import pandas as pd
+from playwright.sync_api import expect, sync_playwright
 import pytest
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -74,70 +76,125 @@ def full_stack_urls():
             _kill_proc_tree(p)
 
 
-def test_e2e_browser_flows_and_mobile_responsiveness(full_stack_urls: str):
-    console_errors = []
-    page_errors = []
-    server_errors = []
-
+@pytest.fixture
+def dashboard(full_stack_urls):
+    errors = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(
-            headless=True,
-            args=[
-                "--use-gl=angle",
-                "--use-angle=swiftshader",
-                "--enable-webgl",
-                "--ignore-gpu-blocklist",
-            ],
-        )
-        context = browser.new_context(viewport={"width": 1440, "height": 900})
-        page = context.new_page()
-
-        page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-        page.on("pageerror", lambda err: page_errors.append(str(err)))
-        page.on("response", lambda res: server_errors.append(f"{res.status} {res.url}") if res.status >= 500 else None)
-
-        # 1. Campus Command Center & live backend health check
-        page.goto(full_stack_urls, wait_until="domcontentloaded")
-        page.get_by_text("Backend: healthy").wait_for(timeout=15000)
-        page.get_by_text("CAMPUS NEXUS").first.wait_for(timeout=10000)
-
-        # 2. Authenticate via Login Modal as Energy Operator
-        page.get_by_role("button", name="Sign in").click()
-        page.get_by_text("Sign in to CAMPUS NEXUS").wait_for(timeout=5000)
-        page.get_by_role("button", name="Authenticate").click()
-        page.get_by_text("Energy Operator").wait_for(timeout=10000)
-
-        # 3. Digital Twin 3D canvas render check
-        page.goto(f"{full_stack_urls}/digital-twin", wait_until="domcontentloaded")
-        page.get_by_text("3D Campus Digital Twin").wait_for(timeout=10000)
-        page.locator("canvas").first.wait_for(timeout=15000)
-
-        # 4. Run real NEXUS AI workflow from UI
-        page.goto(f"{full_stack_urls}/assistant", wait_until="domcontentloaded")
-        page.get_by_role("button", name="Execute NEXUS AI").click()
-        page.get_by_text("16-Step Execution Trace").wait_for(timeout=25000)
-
-        # 5. Run MILP Optimizer from UI
-        page.goto(f"{full_stack_urls}/microgrid", wait_until="domcontentloaded")
-        page.get_by_role("button", name="Solve & Verify MILP").click()
-        page.get_by_text("Optimal · Verified").wait_for(timeout=15000)
-
-        # 6. Navigate core intelligence & governance pages cleanly
-        for route in ["/monitoring", "/forecasting", "/anomalies", "/incidents", "/simulation", "/mlops", "/reports", "/system-health", "/settings"]:
-            resp = page.goto(f"{full_stack_urls}{route}", wait_until="domcontentloaded")
-            assert resp is not None and resp.status < 400, f"Route failed: {route}"
-            page.locator("main h1").first.wait_for(timeout=10000)
-
-        # 7. Verify mobile layout & slide-out navigation drawer (390x844)
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.goto(full_stack_urls, wait_until="domcontentloaded")
-        page.get_by_role("button", name="Open menu").click()
-        page.get_by_role("button", name="Close navigation").wait_for(timeout=5000)
-
+        browser = pw.chromium.launch(channel="msedge" if platform.system() == "Windows" else None)
+        page = browser.new_page(base_url=full_stack_urls, viewport={"width": 1440, "height": 900})
+        page.set_default_timeout(15000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("response", lambda res: errors.append(f"{res.status} {res.url}") if res.status >= 500 and not res.headers.get("x-test-outage") else None)
+        yield page
         browser.close()
+    assert not errors, errors
 
-    assert len(page_errors) == 0, f"Uncaught page errors: {page_errors}"
-    assert len(server_errors) == 0, f"HTTP 5xx API errors: {server_errors}"
-    # Ignore any benign 3D WebGL driver warnings if headless software GL isn't verbose; fail on real app errors
-    app_console_errs = [e for e in console_errors if "WebGL" not in e and "swiftshader" not in e.lower()]
-    assert len(app_console_errs) == 0, f"Console errors: {app_console_errs}"
+
+def display_number(value, digits):
+    rounded = Decimal(str(value)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    return f"{rounded:,.{digits}f}".rstrip("0").rstrip(".")
+
+
+def display_energy(kwh):
+    return f"{display_number(kwh / 1000, 2)} MWh" if kwh >= 10000 else f"{display_number(kwh, 1)} kWh"
+
+
+def test_overview_matches_hourly_files(dashboard):
+    page = dashboard
+    page.goto("/")
+    expect(page.get_by_role("navigation").get_by_role("link", name="Live demo")).to_have_attribute("href", "/live-demo")
+    data_dir = ROOT_DIR / "GitHub_WebApp" / "data"
+    for source, filename in [
+        ("synthetic", "raw_campus_energy_data.csv"), ("bdg2", "bdg2/bdg2_campus_hourly.csv.gz")
+    ]:
+        hourly = pd.read_csv(data_dir / filename, parse_dates=["timestamp"])
+        end = hourly.timestamp.max().normalize() + pd.Timedelta(days=1)
+        page.get_by_label("Data source").select_option(source)
+        for days in [7, 30]:
+            page.get_by_role("button", name=f"{days} days", exact=True).click()
+            period = hourly[hourly.timestamp >= end - pd.Timedelta(days=days)]
+            total = period.total_power_kwh.sum()
+            expect(page.locator(".hero-number")).to_have_text(display_energy(total))
+            expected = days * 24 * hourly.building_id.nunique()
+            observed = period.total_power_kwh.count()
+            if observed < expected:
+                expect(page.locator(".hero-change")).to_contain_text(f"{observed:,} of {expected:,} hourly readings")
+                expect(page.locator(".delta")).to_have_count(0)
+            else:
+                previous = hourly[(hourly.timestamp < end - pd.Timedelta(days=days)) &
+                                  (hourly.timestamp >= end - pd.Timedelta(days=2 * days))]
+                change = (total / previous.total_power_kwh.sum() - 1) * 100
+                expect(page.locator(".delta")).to_contain_text(f"{display_number(abs(change), 1)}%")
+        if source == "synthetic":
+            page.get_by_role("button", name="Solar", exact=True).click()
+            expect(page.locator(".hero-number")).to_have_text(display_energy(period.solar_generation_kwh.sum()))
+            page.get_by_role("button", name="Show all", exact=False).click()
+            page.get_by_role("button", name="Central Library", exact=True).click()
+            solar = period.loc[period.building_id == "Central_Library", "solar_generation_kwh"].sum()
+            expect(page.locator(".hero-number")).to_have_text(display_energy(solar))
+            expect(page.get_by_role("link", name="View forecast for Central Library")).to_have_attribute(
+                "href", "/forecasting?building=Central_Library"
+            )
+        else:
+            expect(page.get_by_role("button", name="Solar", exact=True)).to_have_count(0)
+
+
+def test_forecast_and_alert_evidence(dashboard):
+    page = dashboard
+    page.goto("/incidents")
+    page.get_by_label("Alert status").select_option("All")
+    rows = page.locator(".alert-row")
+    expect(rows).to_have_count(5)
+    page.get_by_role("button", name="Show more alerts").click()
+    expect(rows).to_have_count(10)
+    rows.nth(1).click()
+    expect(rows.nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(page.get_by_text("Recorded energy", exact=True)).to_be_visible()
+    expect(page.get_by_text("Expected energy", exact=True)).to_be_visible()
+    page.get_by_label("Find alerts").fill("no building matches this")
+    expect(page.get_by_text("No alerts match these filters.")).to_be_visible()
+    page.get_by_label("Find alerts").fill("")
+    page.get_by_label("Alert status").select_option("Closed")
+    selected = page.get_by_role("link", name="View building forecast")
+    expect(selected).to_be_visible()
+    building = selected.get_attribute("href").split("=")[1]
+    selected.click()
+    expect(page.get_by_label("Forecast building")).to_have_value(building)
+    benchmark = page.request.get("/api/v1/ml/benchmarks").json()
+    for building in page.get_by_label("Forecast building").locator("option").evaluate_all("(options) => options.map(o => o.value)"):
+        page.get_by_label("Forecast building").select_option(building)
+        prediction = page.request.post("/api/v1/ml/forecast", data={"building_id": building, "horizon_hours": 24}).json()
+        assert len(prediction["hourly"]) == 24
+        peak = max(prediction["hourly"], key=lambda row: row["expected_kwh"])
+        expect(page.locator(".forecast-primary p")).to_contain_text(building.replace("_", " "))
+        displayed = display_number(prediction["total_kwh"], 1)
+        expect(page.locator(".forecast-primary strong")).to_have_text(f"{displayed} kWh")
+        expect(page.locator(".forecast-strip strong").nth(1)).to_have_text(peak["timestamp"][11:16])
+        score = next(row for row in benchmark["per_building_forecast"] if row["building_id"] == building)
+        mae = display_number(score["all_hours_MAE"], 2)
+        expect(page.locator(".scored-value")).to_have_text(f"{mae} kWh")
+        expect(page.locator(".score-foot strong")).to_have_text(prediction["model"])
+
+
+def test_mobile_navigation_and_recovery(dashboard):
+    page = dashboard
+    page.set_viewport_size({"width": 390, "height": 844})
+    overview = "**/api/v1/analytics/overview*"
+    page.route(overview, lambda route: route.fulfill(status=503, headers={"x-test-outage": "1"}, content_type="application/json", body='{"detail":"Offline"}'))
+    page.goto("/")
+    expect(page.get_by_text("Couldn't load this data.").first).to_be_visible()
+    page.unroute(overview)
+    page.get_by_role("button", name="Try again").first.click()
+    expect(page.locator(".hero-number")).to_be_visible()
+    page.get_by_label("Data guide").click()
+    expect(page.get_by_text("About the data")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_text("About the data")).to_be_hidden()
+    for link, title in [("Forecast", "Day-ahead forecast"), ("Alerts", "Energy alerts"), ("Overview", "Energy overview")]:
+        page.get_by_role("navigation").get_by_role("link", name=link).click()
+        expect(page.get_by_role("heading", name=title)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto("/solar")
+    expect(page.locator(".banner-label")).to_contain_text("Solar generation")
+    page.goto("/anomalies")
+    expect(page).to_have_url(re.compile(r"/incidents$"))

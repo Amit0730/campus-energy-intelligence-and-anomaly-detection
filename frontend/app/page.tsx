@@ -1,5 +1,2 @@
-import { CommandCenterView } from "@/components/views/CommandCenterView";
-
-export default function HomePage() {
-  return <CommandCenterView />;
-}
+import { EnergyOverview } from "@/components/EnergyOverview";
+export default function HomePage() { return <EnergyOverview />; }
