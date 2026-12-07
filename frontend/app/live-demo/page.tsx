@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { Building, buildingName, number, useEnergyData } from "@/lib/energy";
 import { demandBand, demandStatus, demoSample, demoEvidence, demoStorageKey, readDemoStep, hasDemoProfile, lastDemoStep, libraryId, MeterSample } from "@/lib/liveDemand";
 import Link from "next/link";
+
 import { AdmissionRooms } from "@/components/AdmissionRooms";
 import dynamic from "next/dynamic";
 import { DataState } from "@/components/EnergyChart";
@@ -101,6 +102,7 @@ export default function LiveDemo() {
       <span>{step!==null ? `Central Library · ${demoSample(libraryId,step).timestamp.slice(11,16)} UTC · 10-minute intervals · ${paused?"paused":step===lastDemoStep?"complete":"3 seconds per step"}` : paused ? "Updates paused" : offline ? "Feed unavailable · retrying" : !feed ? "Connecting…" : "Checking every 3 seconds"}</span>
     </div>
     {Boolean(buildings.data?.length) && <LiveCampus3D key={demo?"scenario-"+run:"meters"} initialBuilding={demo?libraryId:undefined} buildings={buildings.data!} readings={latest} running={!paused && (demo || !offline)}/>}
+
     <AdmissionRooms/>
     {buildings.data?.length ? <div className="meter-grid">{buildings.data.map(b => {
       const row = latest.get(b.building_id);

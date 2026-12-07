@@ -1,5 +1,6 @@
 "use client";
 
+import {AcademicRooms} from "./AcademicRooms";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -344,6 +345,7 @@ export default function LiveCampus3D(props: Props) {
   const {buildings, readings, running}=props;
   const [selected,setSelected]=useState(props.initialBuilding??"");
   const [allLabels,setAllLabels]=useState(true);
+  const [classrooms,showClassrooms]=useState(false);
   const [closeUp,setCloseUp]=useState(false);
   const [failed,setFailed]=useState(false);
   const host=useRef<HTMLDivElement>(null);
@@ -541,7 +543,7 @@ export default function LiveCampus3D(props: Props) {
     ? loads.reduce((sum,v)=>sum+v,0) : 0;
   const share=typeof kw==="number" && total>0 ? kw/total*100 : null;
   const value=(v?:number|null)=>typeof v==="number" && Number.isFinite(v) ? number(v,1) : "—";
-  return <section className="campus-scene-section"><div className="panel-head"><div>
+  return <><div hidden={!classrooms}><AcademicRooms><div className="classroom-navigation"><button className="meter-toggle" onClick={()=>{showClassrooms(false);requestAnimationFrame(()=>focusBuilding.current());}}>Back to Academic Block 1</button><button className="meter-toggle" onClick={()=>{showClassrooms(false);requestAnimationFrame(()=>cameraView.current(false));}}>Back to campus view</button></div></AcademicRooms></div><div hidden={classrooms}><section className="campus-scene-section"><div className="panel-head"><div>
     <h2>Campus power distribution</h2><p>Illustrative university campus with simulated power flow. Drag to orbit or select a building to inspect its meter.</p>
   </div></div><div className="campus-workbench"><div className="campus-map-column">
     <div className="campus-toolbar"><div className="campus-view-switch" role="group" aria-label="Campus view controls"><button type="button" onClick={()=>cameraView.current(false)}>Full campus</button><button type="button" onClick={()=>cameraView.current(true)}>Top view</button><button type="button" aria-pressed={allLabels} onClick={()=>setAllLabels(v=>!v)}>Labels</button></div>
@@ -563,6 +565,7 @@ export default function LiveCampus3D(props: Props) {
         {buildings.map(b=><option key={b.building_id} value={b.building_id}>{buildingName(b.building_id)}</option>)}
       </select>
       <button type="button" className="inspect-building" onClick={()=>focusBuilding.current()}>View building up close</button>
+      {closeUp && active==="Academic_Block_1" && <button className="inspect-building" onClick={()=>showClassrooms(true)}>Classroom view</button>}
       {closeUp && <button type="button" className="inspect-building" onClick={()=>cameraView.current(false)}>Back to full campus</button>}
       <dl><div className="inspector-demand"><dt>Power demand</dt><dd>{value(kw)} <small>kW</small></dd></div>
         {meter?.band && <><div><dt>Expected demand</dt><dd>{value(meter.band.expected)} kW</dd></div>
@@ -572,8 +575,9 @@ export default function LiveCampus3D(props: Props) {
       {meter && <p className="meter-comparison" data-state={demandStatus(meter)}>{demandStatus(meter)??"Reference unavailable"}{meter.band && <small>Calendar forecast for {meter.timestamp.slice(11,16)} UTC. Range calibrated on held-out {meter.data_source==="replay_historical"?"replay history":"virtual-meter data"}.</small>}</p>}
       {share!==null && <div className="load-share"><span>Share of measured demand</span><b>{number(share,1)}%</b>
         <progress value={share} max={100} aria-label="Share of measured campus demand"/></div>}
+      
       {active==="Admin_Auditorium" && <a href="#admissions-classrooms">Explore six Admissions classrooms</a>}
       <a href={`#meter-${active}`}>View meter reading <span aria-hidden="true">↓</span></a>
     </aside></div>
-  </section>;
+  </section></div></>;
 }

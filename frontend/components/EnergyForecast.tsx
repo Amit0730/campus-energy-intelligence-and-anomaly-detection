@@ -7,7 +7,7 @@ import { ForecastEvidence } from "./ForecastEvidence";
 import { DataState, EnergyChart } from "./EnergyChart";
 
 interface Forecast {
-  building_id: string; model: string; total_kwh: number;
+  building_id: string; model: string; total_kwh: number; saved_demo?: boolean;
   hourly: {timestamp: string; expected_kwh: number; lower_80_kwh: number; upper_80_kwh: number}[];
 }
 interface Benchmark {
@@ -35,7 +35,7 @@ export function EnergyForecast() {
       <div className="forecast-strip">
         <div className="forecast-primary"><span><Zap size={17}/>Expected electricity use</span><strong>{number(f.total_kwh,1)} <small>kWh</small></strong><p>{buildingName(f.building_id)} · 24 hours</p></div>
         <div><span><Clock3 size={17}/>Peak hour</span><strong>{peak.timestamp.slice(11,16)}</strong><p>{number(peak.expected_kwh,1)} kWh expected in that hour</p></div>
-        <div><span><CalendarDays size={17}/>Forecast date</span><strong className="date-value">{dateLabel(f.hourly[0].timestamp,true)}</strong><p>Day after the simulated dataset ends</p></div>
+        <div><span><CalendarDays size={17}/>Forecast date</span><strong className="date-value">{dateLabel(f.hourly[0].timestamp,true)}</strong><p>{f.saved_demo ? "Saved forecast for the simulated dataset" : "Day after the simulated dataset ends"}</p></div>
       </div>
       <div className="overview-grid forecast-grid"><section className="panel trend-panel"><div className="panel-head"><div><h2>Hourly demand</h2><p>{buildingName(f.building_id)} · kWh per hour</p></div></div>
         <div className="chart-key"><span><i/>Expected use</span><span><i className="band-key"/>80% prediction interval</span></div>

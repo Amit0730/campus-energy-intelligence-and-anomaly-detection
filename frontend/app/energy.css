@@ -221,8 +221,8 @@
 .live-campus-stage:not(.show-campus-labels) .live-block-label[aria-pressed="false"] { display: none; }
 .campus-view-switch button[aria-pressed="true"] { background: #d8ecd9; color: #164d39; }
 
-.block-inspector .inspect-building {align-self:flex-start;margin-top:10px;border:1px solid #b9cdbd;border-radius:6px;padding:6px 10px;background:#e7f0e7;color:#19533e;font-size:13px;font-weight:600;}
-.block-inspector .inspect-building:hover {background:#d7e9da;}
+.classroom-navigation .meter-toggle, .block-inspector .inspect-building {align-self:flex-start;margin-top:10px;border:1px solid #b9cdbd;border-radius:6px;padding:6px 10px;background:#e7f0e7;color:#19533e;font-size:13px;font-weight:600;}
+.classroom-navigation .meter-toggle:hover, .block-inspector .inspect-building:hover {background:#d7e9da;}
 
 .campus-label-leaders {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .campus-label-leaders line {visibility:hidden;stroke:#557363;stroke-width:1.2;stroke-linecap:round;}
@@ -255,3 +255,11 @@
 .room-layout input[type=number] {width:4em;border:1px solid #bac8ba;background:white;}
 .room-layout input[type=checkbox] {accent-color:#22674a;}
 @media(max-width:700px){.room-layout {grid-template-columns:1fr;}.room-plan {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+#academic-cameras fieldset { min-width: 0; margin: 0; padding: 1rem; align-self: start; }
+#academic-cameras legend { float: left; width: 100%; margin: 0 0 .75rem; padding: 0; font-weight: 650; }
+#academic-cameras fieldset label { clear: both; display: grid; grid-template-columns: minmax(0,1fr) 4.5rem; gap: .75rem; align-items: center; margin: 0 0 .65rem; }
+#academic-cameras input[type=number] { width: 100%; box-sizing: border-box; padding: .4rem; border: 1px solid #bccdc3; background: white; color: inherit; border-radius: .4rem; font: inherit; }
+#academic-cameras fieldset > strong { display: block; padding-top: .75rem; border-top: 1px solid #d5dfd7; }
+#academic-cameras fieldset > small { display: block; margin-top: .4rem; color: #76521c; }
+.classroom-navigation { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }

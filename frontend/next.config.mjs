@@ -11,18 +11,19 @@ const nextConfig = {
     ];
   },
   async rewrites() {
+    if (process.env.VERCEL === "1" && !process.env.NEXUS_API_URL && !process.env.NEXT_PUBLIC_API_URL) return [];
     const apiOrigin = (
       process.env.NEXUS_API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
       `http://127.0.0.1:${process.env.NEXT_PUBLIC_NEXUS_API_PORT || "8000"}`
     ).replace(/\/+$/, "");
 
-    return [
+    return { beforeFiles: [
       {
         source: "/api/v1/:path*",
         destination: `${apiOrigin}/api/v1/:path*`,
       },
-    ];
+    ] };
   },
 };
 
