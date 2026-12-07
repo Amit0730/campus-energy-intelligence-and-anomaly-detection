@@ -1,0 +1,9 @@
+building_id,site_id,primaryspaceusage,sub_primaryspaceusage,sqm,sqft,yearbuilt,numberoffloors,timezone,lat,lng,completeness_pct,mean_kwh,peak_kwh
+Fox_lodging_Helen,Fox,Lodging/residential,Dormitory,51394.9,553210.0,2009.0,,US/Mountain,33.42442530000004,-111.9281403999998,99.98,354.04,656.25
+Fox_food_Francesco,Fox,Food sales and service,Restaurant,2310.2,24867.0,2012.0,,US/Mountain,33.42442530000004,-111.9281403999998,99.97,60.71,134.19
+Fox_education_Elvira,Fox,Education,Student Union,13826.7,148829.0,2014.0,,US/Mountain,33.42442530000004,-111.9281403999998,99.75,188.79,412.19
+Fox_public_Rhonda,Fox,Public services,Library,9555.6,102856.0,,,US/Mountain,33.42442530000004,-111.9281403999998,99.96,107.81,212.11
+Fox_health_Lorena,Fox,Healthcare,Health Services,3428.5,36904.0,1934.0,,US/Mountain,33.42442530000004,-111.9281403999998,97.82,41.13,85.23
+Fox_education_Otilia,Fox,Education,College Laboratory,30403.1,327256.0,2012.0,,US/Mountain,33.42442530000004,-111.9281403999998,99.43,933.11,1087.23
+Fox_education_Leona,Fox,Education,College Classroom,26286.5,282946.0,2003.0,,US/Mountain,33.42442530000004,-111.9281403999998,99.93,271.28,445.85
+Fox_assembly_Tony,Fox,Entertainment/public assembly,Fitness Center,7231.9,77844.0,,,US/Mountain,33.42442530000004,-111.9281403999998,99.98,81.93,139.93

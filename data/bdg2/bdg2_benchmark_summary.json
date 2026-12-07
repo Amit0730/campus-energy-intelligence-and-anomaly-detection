@@ -1,0 +1,81 @@
+{
+  "site_id": "Fox",
+  "source_citation": "Miller et al. (2020), The Building Data Genome Project 2, Scientific Data, doi:10.1038/s41597-020-00712-x.",
+  "zenodo_doi": "10.5281/zenodo.3887306",
+  "electricity_cleaned_sha256": "b01056f4ceec1992ce019297e674d6d6ecd0240e50a2aaeb6f958c65efdc282d",
+  "buildings": [
+    "Fox_education_Leona",
+    "Fox_education_Otilia",
+    "Fox_education_Elvira",
+    "Fox_public_Rhonda",
+    "Fox_lodging_Helen",
+    "Fox_food_Francesco",
+    "Fox_assembly_Tony",
+    "Fox_health_Lorena"
+  ],
+  "solar_buildings": [
+    "Bobcat_education_Alissa",
+    "Bobcat_education_Coleman",
+    "Bobcat_education_Dylan",
+    "Bobcat_office_Justine",
+    "Bobcat_other_Timothy"
+  ],
+  "best_model": "LightGBM Regressor",
+  "num_records_total": 139814,
+  "num_train_records": 52268,
+  "num_val_records": 17624,
+  "num_test_records": 69922,
+  "detected_test_anomalies": 996,
+  "model_comparison": [
+    {
+      "Model": "LightGBM Regressor",
+      "Train R2": 0.9989,
+      "Val R2": 0.9977,
+      "Test R2": 0.9982,
+      "Test RMSE (kWh)": 11.877,
+      "Test MAE (kWh)": 7.43,
+      "Test MAPE (%)": 5.95,
+      "Directional Acc (%)": 66.98
+    },
+    {
+      "Model": "XGBoost Regressor",
+      "Train R2": 0.999,
+      "Val R2": 0.9977,
+      "Test R2": 0.9982,
+      "Test RMSE (kWh)": 11.886,
+      "Test MAE (kWh)": 7.399,
+      "Test MAPE (%)": 5.89,
+      "Directional Acc (%)": 67.0
+    },
+    {
+      "Model": "Random Forest",
+      "Train R2": 0.9996,
+      "Val R2": 0.9978,
+      "Test R2": 0.9982,
+      "Test RMSE (kWh)": 11.894,
+      "Test MAE (kWh)": 7.169,
+      "Test MAPE (%)": 5.51,
+      "Directional Acc (%)": 66.03
+    },
+    {
+      "Model": "Ridge Regression",
+      "Train R2": 0.9981,
+      "Val R2": 0.9975,
+      "Test R2": 0.998,
+      "Test RMSE (kWh)": 12.442,
+      "Test MAE (kWh)": 7.973,
+      "Test MAPE (%)": 6.54,
+      "Directional Acc (%)": 65.06
+    },
+    {
+      "Model": "Persistence Baseline",
+      "Train R2": 0.9895,
+      "Val R2": 0.9887,
+      "Test R2": 0.9906,
+      "Test RMSE (kWh)": 27.356,
+      "Test MAE (kWh)": 15.502,
+      "Test MAPE (%)": 11.11,
+      "Directional Acc (%)": 69.8
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+start_date,end_date,event_name,category,expected_load_impact,description
+2024-01-01,2024-01-05,Winter Break (Cont.),Vacation,Low (-65% academic load),Reduced hostel occupancy and minimal lecture hall demand.
+2024-01-26,2024-01-26,Republic Day Holiday,Holiday,Low (-40% daytime load),Official university holiday; residential and server loads remain active.
+2024-03-05,2024-03-15,Spring Mid-Term Exams,Exam,High (+25% to +65% study load),Extended Central Library hours and hostel late-night study demand.
+2024-05-04,2024-05-19,Spring End-Term Exams,Exam,High (+35% cooling & study),Peak exam density coinciding with late-spring ambient heat.
+2024-05-20,2024-05-28,Summer Heatwave Advisory,Weather,Peak HVAC (+20% chiller draw),Extreme afternoon temperatures above 40 C driving peak cooling demand.
+2024-06-01,2024-07-19,Summer Vacation,Vacation,Low (Baseload + Research),Most hostels and lecture halls closed; Research Data Center stays active.
+2024-09-20,2024-09-22,Annual Campus Tech Fest,Event,Surge (+30% Auditorium/Sports),"High evening load in Admin Auditorium, Sports Complex, and Dining Hall."
+2024-10-02,2024-10-12,Fall Mid-Term Exams,Exam,High (+30% Library/Hostel),Mid-semester assessments increasing evening lighting and HVAC runtime.
+2024-11-30,2024-12-15,Fall End-Term Exams,Exam,High (+35% study demand),Winter end-term examinations across academic and residential zones.
+2024-12-20,2025-01-05,Winter Break,Vacation,Low (-60% campus load),Year-end academic recess across campus buildings.
+2025-01-26,2025-01-26,Republic Day Holiday,Holiday,Low (-40% daytime load),Official campus holiday.
+2025-03-06,2025-03-16,Spring Mid-Term Exams,Exam,High (+25% to +65% study load),Extended library and residential evening usage.
+2025-05-05,2025-05-20,Spring End-Term Exams,Exam,High (+35% cooling & study),End-of-semester assessment load during early summer.
+2025-05-22,2025-05-30,Summer Heatwave Advisory,Weather,Peak HVAC (+20% chiller draw),Sustained peak ambient temperature stress on central chillers.
+2025-06-01,2025-07-20,Summer Vacation,Vacation,Low (Baseload + Research),Academic break with reduced HVAC schedules except Research IT.
+2025-09-19,2025-09-21,Annual Campus Tech Fest,Event,Surge (+30% Auditorium/Sports),Multi-venue student festival raising evening peak kVA.
+2025-10-02,2025-10-12,Fall Mid-Term Exams,Exam,High (+30% Library/Hostel),Fall mid-semester assessment cycle.
+2025-12-01,2025-12-16,Fall End-Term Exams,Exam,High (+35% study demand),Final fall examinations.
+2025-12-20,2025-12-31,Winter Break,Vacation,Low (-60% campus load),Year-end academic break.

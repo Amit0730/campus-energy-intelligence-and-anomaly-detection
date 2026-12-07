@@ -101,6 +101,13 @@ def engineer_features(df: pd.DataFrame, is_training: bool = True) -> pd.DataFram
         )
 
     # Fill earliest warm-up NaNs with forward/backward fill within building
+    if "solar_generation_kwh" in data.columns:
+        data["solar_lag_24h"] = grouped["solar_generation_kwh"].shift(24)
+    if "net_grid_kwh" in data.columns:
+        data["net_grid_lag_24h"] = grouped["net_grid_kwh"].shift(24)
+    if "power_factor" in data.columns:
+        data["power_factor_lag_24h"] = grouped["power_factor"].shift(24)
+
     lag_cols = [c for c in data.columns if "lag" in c or "rolling" in c]
     data[lag_cols] = data.groupby("building_id")[lag_cols].bfill().ffill()
     
@@ -136,6 +143,19 @@ def get_feature_columns() -> Tuple[List[str], str]:
         "power_rolling_mean_168h", "power_rolling_std_168h"
     ]
     target = "total_power_kwh"
+    return features, target
+
+
+def get_available_feature_columns(df: pd.DataFrame) -> Tuple[List[str], str]:
+    """Return core + optional non-leaking telemetry features present in df."""
+    base_features, target = get_feature_columns()
+    optional = [
+        "tariff_rate_inr",
+        "solar_generation_kwh",
+        "net_grid_lag_24h",
+        "power_factor_lag_24h",
+    ]
+    features = base_features + [col for col in optional if col in df.columns]
     return features, target
 
 

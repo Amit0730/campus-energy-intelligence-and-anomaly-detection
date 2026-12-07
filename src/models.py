@@ -129,15 +129,15 @@ def get_model_zoo() -> Dict[str, Any]:
     estimators = [
         ("ridge", Pipeline([("scaler", StandardScaler()), ("reg", Ridge(alpha=10.0, random_state=42))])),
         ("rf", RandomForestRegressor(n_estimators=60, max_depth=12, random_state=42, n_jobs=-1)),
-        ("lgb", lgb.LGBMRegressor(n_estimators=120, learning_rate=0.05, num_leaves=31, random_state=42, verbosity=-1)),
-        ("xgb", xgb.XGBRegressor(n_estimators=120, learning_rate=0.05, max_depth=5, random_state=42, tree_method="hist", verbosity=0))
+        ("lgb", lgb.LGBMRegressor(n_estimators=120, learning_rate=0.05, num_leaves=31, random_state=42, n_jobs=2, verbosity=-1)),
+        ("xgb", xgb.XGBRegressor(n_estimators=120, learning_rate=0.05, max_depth=5, random_state=42, n_jobs=2, tree_method="hist", verbosity=0))
     ]
     
     models["Stacking Ensemble"] = StackingRegressor(
         estimators=estimators,
         final_estimator=Ridge(alpha=1.0),
         cv=3,
-        n_jobs=-1
+        n_jobs=1
     )
     
     return models

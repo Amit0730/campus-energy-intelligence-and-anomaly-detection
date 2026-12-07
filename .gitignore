@@ -32,6 +32,7 @@ Thumbs.db
 !.streamlit/config.toml
 
 # Local folders for Report & Viva (kept locally)
+.local/
 Report/
 Viva/
 scripts/

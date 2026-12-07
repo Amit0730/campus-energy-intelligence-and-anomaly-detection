@@ -1,0 +1,321 @@
+{
+  "winner": "XGBoost",
+  "features": [
+    "hour_sin",
+    "hour_cos",
+    "weekday",
+    "weekend",
+    "season_sin",
+    "season_cos",
+    "area_sqm",
+    "temperature_yesterday",
+    "occupancy_last_week",
+    "yesterday",
+    "last_week",
+    "two_weeks_ago",
+    "prior_day_mean"
+  ],
+  "validation": {
+    "Yesterday": {
+      "MAE": 15.786,
+      "RMSE": 30.494
+    },
+    "Last week": {
+      "MAE": 16.665,
+      "RMSE": 31.345
+    },
+    "Seasonal AR (24 h)": {
+      "MAE": 15.817,
+      "RMSE": 27.961
+    },
+    "Ridge": {
+      "MAE": 13.508,
+      "RMSE": 24.17
+    },
+    "XGBoost": {
+      "MAE": 11.184,
+      "RMSE": 20.77
+    }
+  },
+  "test": {
+    "Yesterday": {
+      "MAE": 12.79,
+      "RMSE": 27.692
+    },
+    "Last week": {
+      "MAE": 13.531,
+      "RMSE": 27.609
+    },
+    "Seasonal AR (24 h)": {
+      "MAE": 13.569,
+      "RMSE": 24.733
+    },
+    "Ridge": {
+      "MAE": 11.51,
+      "RMSE": 21.66
+    },
+    "XGBoost": {
+      "MAE": 9.031,
+      "RMSE": 19.241
+    }
+  },
+  "dates": {
+    "Train": [
+      "2024-01-15",
+      "2025-03-19"
+    ],
+    "Selection": [
+      "2025-03-20",
+      "2025-07-04"
+    ],
+    "Calibration": [
+      "2025-07-05",
+      "2025-09-14"
+    ],
+    "Test": [
+      "2025-09-15",
+      "2025-12-31"
+    ]
+  },
+  "counts": {
+    "Train": 82560,
+    "Selection": 20544,
+    "Calibration": 13824,
+    "Test": 20736
+  },
+  "ablation": {
+    "Full XGBoost": {
+      "MAE": 9.031,
+      "RMSE": 19.241
+    },
+    "Without weather": {
+      "MAE": 9.057,
+      "RMSE": 19.218
+    },
+    "Without occupancy": {
+      "MAE": 9.232,
+      "RMSE": 19.433
+    },
+    "Without past energy": {
+      "MAE": 9.155,
+      "RMSE": 19.215
+    }
+  },
+  "widths": {
+    "Academic_Block_1": 26.930955200195314,
+    "Admin_Auditorium": 11.13546325683594,
+    "Central_Library": 15.037071533203118,
+    "Dining_Hall_Mess": 9.982424621582034,
+    "Hostel_Boys_Block": 29.126392822265643,
+    "Hostel_Girls_Block": 24.051268615722663,
+    "Research_Data_Center": 11.852527465820316,
+    "Sports_Complex": 15.75734985351562
+  },
+  "coverage": 0.9006076388888888,
+  "building_metrics": {
+    "Academic_Block_1": {
+      "MAE": 12.509,
+      "RMSE": 25.558,
+      "coverage": 0.8962191358024691
+    },
+    "Admin_Auditorium": {
+      "MAE": 6.463,
+      "RMSE": 12.722,
+      "coverage": 0.8680555555555556
+    },
+    "Central_Library": {
+      "MAE": 8.549,
+      "RMSE": 16.052,
+      "coverage": 0.8657407407407407
+    },
+    "Dining_Hall_Mess": {
+      "MAE": 4.872,
+      "RMSE": 9.0,
+      "coverage": 0.9085648148148148
+    },
+    "Hostel_Boys_Block": {
+      "MAE": 12.714,
+      "RMSE": 21.525,
+      "coverage": 0.9247685185185185
+    },
+    "Hostel_Girls_Block": {
+      "MAE": 10.314,
+      "RMSE": 16.746,
+      "coverage": 0.9247685185185185
+    },
+    "Research_Data_Center": {
+      "MAE": 9.449,
+      "RMSE": 30.289,
+      "coverage": 0.9162808641975309
+    },
+    "Sports_Complex": {
+      "MAE": 7.376,
+      "RMSE": 12.115,
+      "coverage": 0.9004629629629629
+    }
+  },
+  "thresholds": {
+    "Academic_Block_1": {
+      "Residual rule": {
+        "Sensitive": 0.9687110591900311,
+        "Standard": 0.9831873052959502,
+        "Conservative": 0.9922858255451714
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9739096573208723,
+        "Standard": 0.9838609813084112,
+        "Conservative": 0.991822429906542
+      },
+      "Combined": {
+        "Sensitive": 0.9547352024922118,
+        "Standard": 0.9751859423676013,
+        "Conservative": 0.9860708722741434
+      }
+    },
+    "Admin_Auditorium": {
+      "Residual rule": {
+        "Sensitive": 0.9477015186915888,
+        "Standard": 0.9707943925233645,
+        "Conservative": 0.9828660436137072
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9754546339563863,
+        "Standard": 0.9829770249221186,
+        "Conservative": 0.9926197429906543
+      },
+      "Combined": {
+        "Sensitive": 0.9627365654205604,
+        "Standard": 0.982389992211838,
+        "Conservative": 0.9965045755451712
+      }
+    },
+    "Central_Library": {
+      "Residual rule": {
+        "Sensitive": 0.9669003115264797,
+        "Standard": 0.9827355919003113,
+        "Conservative": 0.9976635514018691
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9771359034267912,
+        "Standard": 0.9846028037383178,
+        "Conservative": 0.9937694704049844
+      },
+      "Combined": {
+        "Sensitive": 0.9555792445482866,
+        "Standard": 0.9799454828660437,
+        "Conservative": 0.9927618769470405
+      }
+    },
+    "Dining_Hall_Mess": {
+      "Residual rule": {
+        "Sensitive": 0.9697556464174455,
+        "Standard": 0.9850107087227414,
+        "Conservative": 0.9909754672897197
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9766355140186916,
+        "Standard": 0.9815615264797507,
+        "Conservative": 0.9840342679127726
+      },
+      "Combined": {
+        "Sensitive": 0.9707943925233644,
+        "Standard": 0.9824766355140186,
+        "Conservative": 0.990070093457944
+      }
+    },
+    "Hostel_Boys_Block": {
+      "Residual rule": {
+        "Sensitive": 0.969626168224299,
+        "Standard": 0.9783907710280374,
+        "Conservative": 0.9937694704049844
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9723520249221184,
+        "Standard": 0.9805539330218069,
+        "Conservative": 0.9848130841121495
+      },
+      "Combined": {
+        "Sensitive": 0.974493769470405,
+        "Standard": 0.9880179127725857,
+        "Conservative": 0.9978056853582554
+      }
+    },
+    "Hostel_Girls_Block": {
+      "Residual rule": {
+        "Sensitive": 0.9680685358255452,
+        "Standard": 0.986302570093458,
+        "Conservative": 0.9980529595015576
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9739096573208723,
+        "Standard": 0.9832554517133957,
+        "Conservative": 0.9894859813084113
+      },
+      "Combined": {
+        "Sensitive": 0.9622395833333334,
+        "Standard": 0.9798432632398755,
+        "Conservative": 0.9887071651090342
+      }
+    },
+    "Research_Data_Center": {
+      "Residual rule": {
+        "Sensitive": 0.9723520249221184,
+        "Standard": 0.9779517133956387,
+        "Conservative": 0.9899123831775701
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9684579439252337,
+        "Standard": 0.978019859813084,
+        "Conservative": 0.9863084112149533
+      },
+      "Combined": {
+        "Sensitive": 0.9522386098130842,
+        "Standard": 0.9731308411214954,
+        "Conservative": 0.9879930880062306
+      }
+    },
+    "Sports_Complex": {
+      "Residual rule": {
+        "Sensitive": 0.959908489096573,
+        "Standard": 0.9805295950155763,
+        "Conservative": 0.9879283489096573
+      },
+      "Isolation Forest": {
+        "Sensitive": 0.9746884735202492,
+        "Standard": 0.9844236760124611,
+        "Conservative": 0.9918964174454828
+      },
+      "Combined": {
+        "Sensitive": 0.9508138629283489,
+        "Standard": 0.973238901869159,
+        "Conservative": 0.984766355140187
+      }
+    }
+  },
+  "detectors": {
+    "Residual rule": {
+      "Precision": 0.8648,
+      "Recall": 0.4865,
+      "F1": 0.6227,
+      "Caught": 307,
+      "False alarms": 48,
+      "Missed": 324
+    },
+    "Isolation Forest": {
+      "Precision": 0.6255,
+      "Recall": 0.5372,
+      "F1": 0.578,
+      "Caught": 339,
+      "False alarms": 203,
+      "Missed": 292
+    },
+    "Combined": {
+      "Precision": 0.9174,
+      "Recall": 0.5277,
+      "F1": 0.67,
+      "Caught": 333,
+      "False alarms": 30,
+      "Missed": 298
+    }
+  }
+}

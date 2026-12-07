@@ -131,8 +131,10 @@ class EnergyAnomalyDetector:
                     cause = "Unusual Consumption Surge vs Historical Baseline"
                     rec = "Review building occupancy log and sub-meter diagnostics."
             
-            wastage_cost = excess_kwh * self.tariff_per_kwh
-            excess_co2 = excess_kwh * self.co2_kg_per_kwh
+            tariff_rate = float(row.get("tariff_rate_inr", self.tariff_per_kwh))
+            carbon_factor = float(row.get("carbon_intensity_kg_kwh", self.co2_kg_per_kwh))
+            wastage_cost = excess_kwh * tariff_rate
+            excess_co2 = excess_kwh * carbon_factor
             
             severities.append(severity)
             is_detected_list.append(1 if is_anom else 0)

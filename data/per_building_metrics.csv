@@ -1,0 +1,49 @@
+Building,building_id,Model,RMSE (kWh),MAE (kWh),MAPE (%),R2,Directional Acc (%)
+Academic Block 1,Academic_Block_1,XGBoost Regressor,20.976,7.106,8.2,0.8287,78.87
+Academic Block 1,Academic_Block_1,LightGBM Regressor,21.005,7.229,8.48,0.8282,77.92
+Academic Block 1,Academic_Block_1,Stacking Ensemble,21.414,7.894,9.31,0.8214,75.98
+Academic Block 1,Academic_Block_1,Random Forest,21.528,8.097,9.49,0.8195,74.5
+Academic Block 1,Academic_Block_1,Ridge Regression,24.797,11.331,12.86,0.7606,71.49
+Academic Block 1,Academic_Block_1,Persistence Baseline,42.236,20.808,23.41,0.3054,60.59
+Admin Auditorium,Admin_Auditorium,XGBoost Regressor,9.93,4.216,10.65,0.8465,72.06
+Admin Auditorium,Admin_Auditorium,LightGBM Regressor,10.039,4.499,11.45,0.8432,71.23
+Admin Auditorium,Admin_Auditorium,Random Forest,10.207,4.397,11.07,0.8379,71.42
+Admin Auditorium,Admin_Auditorium,Stacking Ensemble,10.438,5.062,12.91,0.8305,68.72
+Admin Auditorium,Admin_Auditorium,Ridge Regression,12.324,7.992,23.74,0.7637,69.1
+Admin Auditorium,Admin_Auditorium,Persistence Baseline,19.058,10.269,25.26,0.4348,55.19
+Central Library,Central_Library,XGBoost Regressor,13.396,5.583,8.85,0.8235,75.6
+Central Library,Central_Library,LightGBM Regressor,13.472,5.541,8.75,0.8215,76.36
+Central Library,Central_Library,Stacking Ensemble,13.752,6.064,9.65,0.814,73.74
+Central Library,Central_Library,Random Forest,13.881,6.308,9.96,0.8105,73.51
+Central Library,Central_Library,Ridge Regression,14.875,8.21,14.09,0.7824,71.72
+Central Library,Central_Library,Persistence Baseline,21.743,11.312,17.89,0.5352,61.23
+Dining Hall Mess,Dining_Hall_Mess,XGBoost Regressor,8.053,3.625,10.59,0.8034,83.85
+Dining Hall Mess,Dining_Hall_Mess,LightGBM Regressor,8.184,3.866,11.4,0.797,82.93
+Dining Hall Mess,Dining_Hall_Mess,Stacking Ensemble,8.433,4.074,11.84,0.7845,81.87
+Dining Hall Mess,Dining_Hall_Mess,Random Forest,8.569,4.385,12.88,0.7774,84.04
+Dining Hall Mess,Dining_Hall_Mess,Ridge Regression,11.032,7.515,25.17,0.6311,81.26
+Dining Hall Mess,Dining_Hall_Mess,Persistence Baseline,12.284,6.272,17.88,0.5426,73.36
+Hostel Boys Block,Hostel_Boys_Block,LightGBM Regressor,17.415,6.874,7.28,0.8584,79.1
+Hostel Boys Block,Hostel_Boys_Block,XGBoost Regressor,17.481,6.939,7.3,0.8573,79.82
+Hostel Boys Block,Hostel_Boys_Block,Stacking Ensemble,17.935,7.827,8.47,0.8498,75.9
+Hostel Boys Block,Hostel_Boys_Block,Random Forest,18.518,8.801,9.27,0.8399,70.05
+Hostel Boys Block,Hostel_Boys_Block,Ridge Regression,21.652,13.053,14.52,0.7811,65.11
+Hostel Boys Block,Hostel_Boys_Block,Persistence Baseline,29.795,17.494,17.9,0.5855,57.09
+Hostel Girls Block,Hostel_Girls_Block,LightGBM Regressor,13.489,6.229,8.92,0.8666,78.56
+Hostel Girls Block,Hostel_Girls_Block,XGBoost Regressor,13.493,6.32,9.14,0.8665,77.31
+Hostel Girls Block,Hostel_Girls_Block,Stacking Ensemble,14.019,7.023,10.03,0.8559,73.77
+Hostel Girls Block,Hostel_Girls_Block,Random Forest,14.563,7.825,11.23,0.8445,72.25
+Hostel Girls Block,Hostel_Girls_Block,Ridge Regression,16.392,10.235,14.8,0.803,68.0
+Hostel Girls Block,Hostel_Girls_Block,Persistence Baseline,23.253,14.125,18.77,0.6035,56.82
+Research Data Center,Research_Data_Center,LightGBM Regressor,30.059,8.335,5.43,0.1568,72.86
+Research Data Center,Research_Data_Center,Stacking Ensemble,30.097,8.365,5.43,0.1547,69.86
+Research Data Center,Research_Data_Center,XGBoost Regressor,30.153,8.419,5.5,0.1515,72.79
+Research Data Center,Research_Data_Center,Random Forest,30.37,9.199,6.15,0.1392,65.07
+Research Data Center,Research_Data_Center,Ridge Regression,32.13,12.656,9.01,0.0366,67.73
+Research Data Center,Research_Data_Center,Persistence Baseline,42.964,14.065,10.06,-0.7226,55.83
+Sports Complex,Sports_Complex,XGBoost Regressor,9.458,4.934,13.21,0.8836,80.43
+Sports Complex,Sports_Complex,LightGBM Regressor,9.534,5.037,13.63,0.8818,79.44
+Sports Complex,Sports_Complex,Stacking Ensemble,9.82,5.42,14.58,0.8746,78.07
+Sports Complex,Sports_Complex,Random Forest,10.038,5.518,14.28,0.8689,79.51
+Sports Complex,Sports_Complex,Ridge Regression,10.512,6.621,18.66,0.8563,78.26
+Sports Complex,Sports_Complex,Persistence Baseline,15.875,9.289,24.14,0.6722,65.18

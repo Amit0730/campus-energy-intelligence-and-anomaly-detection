@@ -1,0 +1,9 @@
+Building,Records,Completeness (%),Missing Values,Duplicate Timestamps,Zero-Load Hours,Ground-Truth Anomalies,Avg Power Factor,Low PF Hours (<0.85),CMD Breach Hours,Avg Solar Offset (%)
+Academic Block 1,17544,100.0,0,0,0,526,0.937,187,8,26.0
+Admin Auditorium,17544,100.0,0,0,0,526,0.938,203,11,29.9
+Central Library,17544,100.0,0,0,0,526,0.942,200,36,21.8
+Dining Hall Mess,17544,100.0,0,0,0,526,0.941,174,16,27.2
+Hostel Boys Block,17544,100.0,0,0,0,526,0.943,197,94,26.3
+Hostel Girls Block,17544,100.0,0,0,0,526,0.943,204,88,27.4
+Research Data Center,17544,100.0,0,0,0,526,0.944,184,296,11.5
+Sports Complex,17544,100.0,0,0,0,526,0.941,193,72,38.3

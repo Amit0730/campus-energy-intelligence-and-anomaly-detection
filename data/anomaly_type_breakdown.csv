@@ -1,0 +1,5 @@
+Fault Category,Injected Events,Detected Events,Recall (%),Wasted Energy (kWh),Financial Loss (INR),Excess CO2 (kg)
+Off-Hours HVAC Leakage,224,223,99.6,25179.2,210218.0,20077.1
+Heavy Equipment Overload,192,114,59.4,12938.0,109009.0,10205.4
+Power Phase Loss / Sensor Fault,124,54,43.5,0.0,0.0,0.0
+Lighting Relay Jam / Basal Creep,99,25,25.3,3544.2,29207.0,2823.6

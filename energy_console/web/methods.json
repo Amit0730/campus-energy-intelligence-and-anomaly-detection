@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Day-ahead load forecasting",
+    "text": "Gradient boosted trees use time and past demand. Compare XGBoost with yesterday, last week, Ridge and a seasonal model on later dates. The 24-hour forecast helps staff prepare for demand peaks.",
+    "url": "https://github.com/buds-lab/ashrae-great-energy-predictor-3-solution-analysis",
+    "source": "ASHRAE competition solution analysis"
+  },
+  {
+    "title": "Forecast uncertainty",
+    "text": "An expected range helps staff distinguish ordinary variation from a potentially unusual reading. This app measures coverage on held-out dates using a range calibrated from earlier errors.",
+    "url": "https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html",
+    "source": "Scikit-learn time-series forecasting example"
+  },
+  {
+    "title": "Fault detection and triage",
+    "text": "Compare forecast errors, Isolation Forest and a combined detector. Group consecutive flags and let staff confirm or dismiss a case. The app shows false alarms and misses so reviewers can choose sensitivity.",
+    "url": "https://www.energy.gov/cmei/femp/energy-management-information-system-capabilities",
+    "source": "U.S. DOE energy management capabilities"
+  },
+  {
+    "title": "Building benchmarking",
+    "text": "Compare meters using the same time window and normalize electricity by gross floor area. Treat differences as prompts for review because operating hours and building use affect consumption.",
+    "url": "https://www.energystar.gov/buildings/benchmark/understand-metrics/what-eui",
+    "source": "ENERGY STAR energy use intensity"
+  },
+  {
+    "title": "Tariff-based impact and verification",
+    "text": "Multiply positive deviations by an editable energy rate to estimate cost exposure. An inspection and follow-up meter readings are required to verify savings.",
+    "url": "https://www.energy.gov/sites/default/files/2024-10/mv_guide_5_0.pdf",
+    "source": "U.S. DOE measurement and verification guidelines"
+  }
+]
